@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="OUTLAND!SH">
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon.svg">
+<title>Outlandish Photography</title>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;600&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  :root {
+    --bg: #000;
+    --surface: #111;
+    --surface2: #181818;
+    --border: #222;
+    --text: #ececec;
+    --muted: #555;
+    --accent: #fff;
+    --danger: #c0504d;
+    --done: #3d7a52;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  html, body { height: 100%; overflow: hidden; }
+
+  body {
+    font-family: 'DM Mono', monospace;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  /* ── STATUS BAR SPACER ── */
+  .status-bar {
+    height: calc(var(--safe-top) + 0px);
+    background: #000;
+    flex-shrink: 0;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: #000;
+    padding: 0.9rem 1.2rem 0.7rem;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .logo-mark {
+    border-left: 2px solid #fff;
+    padding-left: 0.7rem;
+    line-height: 1.1;
+  }
+
+  .logo-top {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.8rem;
+    letter-spacing: 0.2em;
+    color: #fff;
+    text-transform: uppercase;
+  }
+
+  .logo-bottom {
+    font-family: 'Dancing Script', cursive;
+    font-size: 0.85rem;
+    color: #fff;
+  }
+
+  .header-actions { display: flex; gap: 0.6rem; }
+
+  .icon-btn {
+    all: unset;
+    cursor: pointer;
+    width: 34px; height: 34px;
+    display: flex; align-items: center; justify-content: center;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 1rem;
+    border-radius: 4px;
+    transition: all 0.15s;
+    position: relative;
+  }
+
+  .icon-btn.active { color: #fff; border-color: #444; background: #1e1e1e; }
+
+  /* ── PROGRESS BAR ── */
+  .progress-strip {
+    height: 2px;
+    background: var(--border);
+    flex-shrink: 0;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: #fff;
+    transition: width 0.4s ease;
+  }
+
+  /* ── CATEGORY SCROLL ── */
+  .cat-scroll {
+    display: flex;
+    overflow-x: auto;
+    gap: 0;
+    background: #000;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+    scrollbar-width: none;
+  }
+  .cat-scroll::-webkit-scrollbar { display: none; }
+
+  .cat-tab {
+    all: unset;
+    cursor: pointer;
+    padding: 0.6rem 1rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    white-space: nowrap;
+    border-bottom: 2px solid transparent;
+    transition: all 0.15s;
+    flex-shrink: 0;
+  }
+
+  .cat-tab.active { color: #fff; border-bottom-color: #fff; }
+
+  /* ── SHOT LIST ── */
+  .shot-list-wrap {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 0.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .shot-item {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.85rem 0.9rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    animation: slideIn 0.18s ease;
+    position: relative;
+    min-height: 56px;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .shot-item.done { opacity: 0.32; }
+  .shot-item.done .shot-name { text-decoration: line-through; color: var(--muted); }
+
+  .shot-check {
+    width: 22px; height: 22px;
+    border: 1px solid #2e2e2e;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; color: #fff;
+    transition: all 0.15s;
+    cursor: pointer;
+    border-radius: 2px;
+  }
+
+  .shot-item.done .shot-check { background: var(--done); border-color: var(--done); }
+
+  .shot-body { flex: 1; min-width: 0; }
+
+  .shot-name {
+    font-size: 0.78rem;
+    letter-spacing: 0.01em;
+    color: var(--text);
+    line-height: 1.35;
+    word-break: break-word;
+  }
+
+  .shot-tags { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.35rem; }
+
+  .tag {
+    font-size: 0.52rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.12rem 0.38rem;
+    border: 1px solid;
+    border-radius: 1px;
+  }
+
+  .tag-cat { color: #555; border-color: #1e1e1e; }
+  .tag-lens { color: #999; border-color: #2a2a2a; background: rgba(255,255,255,0.03); }
+
+  .shot-del {
+    all: unset;
+    cursor: pointer;
+    color: #2a2a2a;
+    font-size: 1rem;
+    padding: 0.4rem;
+    transition: color 0.15s;
+    flex-shrink: 0;
+  }
+
+  .shot-del:hover, .shot-del:active { color: var(--danger); }
+
+  .empty-state {
+    text-align: center;
+    padding: 3.5rem 2rem;
+    color: var(--muted);
+    font-size: 0.65rem;
+    letter-spacing: 0.12em;
+    line-height: 2;
+  }
+
+  /* ── BOTTOM ADD BAR ── */
+  .add-bar {
+    background: #000;
+    border-top: 1px solid var(--border);
+    padding: 0.65rem 0.75rem;
+    padding-bottom: calc(0.65rem + var(--safe-bottom));
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .add-row { display: flex; gap: 0.5rem; }
+
+  .add-bar input, .add-bar select {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    padding: 0.65rem 0.8rem;
+    outline: none;
+    border-radius: 2px;
+    -webkit-appearance: none;
+    transition: border-color 0.15s;
+  }
+
+  .add-bar input { flex: 1; }
+  .add-bar input::placeholder { color: var(--muted); }
+  .add-bar input:focus { border-color: #444; }
+
+  .add-bar select { color: var(--muted); cursor: pointer; font-size: 0.7rem; }
+
+  .add-btn {
+    all: unset;
+    background: #fff;
+    color: #000;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    padding: 0.65rem 1rem;
+    cursor: pointer;
+    text-transform: uppercase;
+    border-radius: 2px;
+    flex-shrink: 0;
+    transition: opacity 0.15s;
+  }
+
+  .add-btn:active { opacity: 0.75; }
+
+  /* ── SLIDE-UP PANELS ── */
+  .panel-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 100;
+    display: none;
+    align-items: flex-end;
+    backdrop-filter: blur(4px);
+  }
+
+  .panel-overlay.open { display: flex; }
+
+  .panel {
+    background: #111;
+    border-top: 1px solid var(--border);
+    width: 100%;
+    border-radius: 12px 12px 0 0;
+    padding: 1.25rem 1.25rem;
+    padding-bottom: calc(1.5rem + var(--safe-bottom));
+    max-height: 70dvh;
+    overflow-y: auto;
+    animation: slideUp 0.25s ease;
+  }
+
+  @keyframes slideUp {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+
+  .panel-handle {
+    width: 36px; height: 3px;
+    background: #333; border-radius: 2px;
+    margin: 0 auto 1.2rem;
+  }
+
+  .panel-title {
+    font-size: 0.58rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 1rem;
+  }
+
+  /* Lens panel */
+  .lens-list-panel { display: flex; flex-direction: column; gap: 0.4rem; margin-bottom: 1rem; }
+
+  .lens-item-panel {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0.7rem 0.9rem;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    font-size: 0.74rem;
+    color: var(--text);
+    gap: 0.5rem;
+  }
+
+  .lens-item-panel span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .lens-del-btn {
+    all: unset; cursor: pointer; color: #333; font-size: 0.9rem; padding: 0.3rem;
+    transition: color 0.15s;
+  }
+  .lens-del-btn:active { color: var(--danger); }
+
+  .lens-add-row { display: flex; gap: 0.5rem; }
+
+  .lens-add-row input {
+    flex: 1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.74rem;
+    padding: 0.7rem 0.85rem;
+    outline: none;
+    border-radius: 2px;
+    transition: border-color 0.15s;
+  }
+
+  .lens-add-row input:focus { border-color: #444; }
+  .lens-add-row input::placeholder { color: var(--muted); }
+
+  .lens-add-row button {
+    all: unset; cursor: pointer;
+    background: #fff; color: #000;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem; letter-spacing: 0.1em;
+    padding: 0.7rem 1rem; border-radius: 2px;
+    text-transform: uppercase; flex-shrink: 0;
+    transition: opacity 0.15s;
+  }
+
+  .lens-add-row button:active { opacity: 0.75; }
+
+  /* Stats panel */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem;
+    margin-bottom: 1rem;
+  }
+
+  .stat-box {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 1rem;
+    text-align: center;
+    border-radius: 2px;
+  }
+
+  .stat-num {
+    font-size: 1.8rem;
+    font-weight: 300;
+    color: #fff;
+    line-height: 1;
+    margin-bottom: 0.35rem;
+  }
+
+  .stat-label { font-size: 0.55rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); }
+
+  .cat-breakdown { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.5rem; }
+
+  .cat-row {
+    display: flex; align-items: center; gap: 0.75rem;
+    font-size: 0.65rem; color: var(--muted); letter-spacing: 0.05em;
+  }
+
+  .cat-row-name { flex: 1; }
+  .cat-row-bar-bg { flex: 2; height: 2px; background: #1e1e1e; border-radius: 1px; }
+  .cat-row-bar { height: 100%; background: #fff; border-radius: 1px; transition: width 0.4s; }
+  .cat-row-num { color: #555; font-size: 0.6rem; min-width: 24px; text-align: right; }
+
+  /* Install banner */
+  .install-hint {
+    font-size: 0.58rem;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    text-align: center;
+    padding: 0.5rem;
+    line-height: 1.7;
+    border-top: 1px solid var(--border);
+  }
+
+  .install-hint strong { color: #888; }
+</style>
+</head>
+<body>
+
+<div class="status-bar"></div>
+
+<header>
+  <div class="logo-mark">
+    <div class="logo-top">OUTLAND!SH</div>
+    <div class="logo-bottom">Photography</div>
+  </div>
+  <div class="header-actions">
+    <button class="icon-btn" onclick="openPanel('lens-panel')" title="Manage Lenses">⌀</button>
+    <button class="icon-btn" onclick="openPanel('stats-panel')" title="Stats">◫</button>
+  </div>
+</header>
+
+<div class="progress-strip">
+  <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+</div>
+
+<div class="cat-scroll" id="cat-scroll">
+  <button class="cat-tab active" onclick="setCategory('all')" data-cat="all">All</button>
+  <button class="cat-tab" onclick="setCategory('Getting Ready')" data-cat="Getting Ready">Getting Ready</button>
+  <button class="cat-tab" onclick="setCategory('Ceremony')" data-cat="Ceremony">Ceremony</button>
+  <button class="cat-tab" onclick="setCategory('Portraits')" data-cat="Portraits">Portraits</button>
+  <button class="cat-tab" onclick="setCategory('Reception')" data-cat="Reception">Reception</button>
+  <button class="cat-tab" onclick="setCategory('Details')" data-cat="Details">Details</button>
+</div>
+
+<div class="shot-list-wrap" id="shot-list"></div>
+
+<div class="add-bar">
+  <input type="text" id="shot-input" placeholder="Add a shot…" autocomplete="off" autocorrect="off" spellcheck="false">
+  <div class="add-row">
+    <select id="cat-select">
+      <option>Getting Ready</option>
+      <option>Ceremony</option>
+      <option>Portraits</option>
+      <option>Reception</option>
+      <option>Details</option>
+    </select>
+    <select id="lens-select"><option value="">No Lens</option></select>
+    <button class="add-btn" onclick="addShot()">Add</button>
+  </div>
+</div>
+
+<!-- LENS PANEL -->
+<div class="panel-overlay" id="lens-panel" onclick="closePanelOnBg(event,'lens-panel')">
+  <div class="panel">
+    <div class="panel-handle"></div>
+    <div class="panel-title">Manage Lenses</div>
+    <div class="lens-list-panel" id="lens-list-panel"></div>
+    <div class="lens-add-row">
+      <input type="text" id="lens-input" placeholder="e.g. 24mm f/1.4, 70-200mm f/2.8…" autocomplete="off">
+      <button onclick="addLens()">+ Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- STATS PANEL -->
+<div class="panel-overlay" id="stats-panel" onclick="closePanelOnBg(event,'stats-panel')">
+  <div class="panel">
+    <div class="panel-handle"></div>
+    <div class="panel-title">Session Stats</div>
+    <div class="stats-grid" id="stats-grid"></div>
+    <div class="panel-title" style="margin-top:0.5rem">By Category</div>
+    <div class="cat-breakdown" id="cat-breakdown"></div>
+  </div>
+</div>
+
+<script>
+  const CATS = ['Getting Ready','Ceremony','Portraits','Reception','Details'];
+  let shots = [];
+  let lenses = ['35-150mm f/2-2.8','85mm f/1.4','16-55mm f/2.8','56mm f/1.4','33mm f/1.4','50mm f/1.8'];
+  let currentCat = 'all';
+  let nextId = 1;
+
+  // Load from localStorage
+  try {
+    const saved = JSON.parse(localStorage.getItem('outlandish-data') || '{}');
+    if (saved.shots) { shots = saved.shots; nextId = Math.max(...shots.map(s => s.id), 0) + 1; }
+    if (saved.lenses) lenses = saved.lenses;
+  } catch(e) {}
+
+  function save() {
+    try { localStorage.setItem('outlandish-data', JSON.stringify({ shots, lenses })); } catch(e) {}
+  }
+
+  // Defaults if empty
+  if (shots.length === 0) {
+    const defaults = [
+      { name: 'Dress on hanger — window light', cat: 'Getting Ready', lens: '85mm f/1.4' },
+      { name: 'Rings & invitation flat lay', cat: 'Details', lens: '85mm f/1.4' },
+      { name: 'Bride getting dressed — back detail', cat: 'Getting Ready', lens: '35-150mm f/2-2.8' },
+      { name: 'First look reaction', cat: 'Portraits', lens: '85mm f/1.4' },
+      { name: 'Wide ceremony aisle shot', cat: 'Ceremony', lens: '35-150mm f/2-2.8' },
+      { name: 'Exchange of vows — close on faces', cat: 'Ceremony', lens: '85mm f/1.4' },
+      { name: 'Ring exchange — macro', cat: 'Ceremony', lens: '85mm f/1.4' },
+      { name: 'First kiss', cat: 'Ceremony', lens: '35-150mm f/2-2.8' },
+      { name: 'Bridal party portraits', cat: 'Portraits', lens: '35-150mm f/2-2.8' },
+      { name: 'Couple golden hour portraits', cat: 'Portraits', lens: '85mm f/1.4' },
+      { name: 'First dance', cat: 'Reception', lens: '35-150mm f/2-2.8' },
+      { name: 'Cake cutting', cat: 'Reception', lens: '56mm f/1.4' },
+      { name: 'Reception table details — overhead', cat: 'Details', lens: '16-55mm f/2.8' },
+    ];
+    defaults.forEach(d => shots.push({ id: nextId++, ...d, done: false }));
+    save();
+  }
+
+  function addShot() {
+    const input = document.getElementById('shot-input');
+    const cat = document.getElementById('cat-select').value;
+    const lens = document.getElementById('lens-select').value;
+    const name = input.value.trim();
+    if (!name) return;
+    shots.push({ id: nextId++, name, cat, lens, done: false });
+    input.value = '';
+    save(); render();
+    // scroll to bottom
+    const list = document.getElementById('shot-list');
+    setTimeout(() => list.scrollTop = list.scrollHeight, 50);
+  }
+
+  function toggleDone(id) {
+    const s = shots.find(s => s.id === id);
+    if (s) { s.done = !s.done; save(); render(); }
+  }
+
+  function deleteShot(id) {
+    shots = shots.filter(s => s.id !== id);
+    save(); render();
+  }
+
+  function setCategory(cat) {
+    currentCat = cat;
+    document.querySelectorAll('.cat-tab').forEach(b => b.classList.remove('active'));
+    document.querySelector(`[data-cat="${cat}"]`).classList.add('active');
+    render();
+  }
+
+  function addLens() {
+    const input = document.getElementById('lens-input');
+    const val = input.value.trim();
+    if (!val || lenses.includes(val)) { input.value = ''; return; }
+    lenses.push(val);
+    input.value = '';
+    save(); renderLenses();
+  }
+
+  function deleteLens(i) {
+    lenses.splice(i, 1);
+    save(); renderLenses();
+  }
+
+  function renderLenses() {
+    const panel = document.getElementById('lens-list-panel');
+    panel.innerHTML = lenses.length === 0
+      ? `<div style="color:var(--muted);font-size:0.65rem;letter-spacing:0.08em;padding:0.5rem 0">No lenses added.</div>`
+      : lenses.map((l, i) => `
+        <div class="lens-item-panel">
+          <span>${l}</span>
+          <button class="lens-del-btn" onclick="deleteLens(${i})">✕</button>
+        </div>`).join('');
+
+    const sel = document.getElementById('lens-select');
+    const cur = sel.value;
+    sel.innerHTML = '<option value="">No Lens</option>' + lenses.map(l => `<option>${l}</option>`).join('');
+    if (lenses.includes(cur)) sel.value = cur;
+  }
+
+  function renderStats() {
+    const total = shots.length;
+    const done = shots.filter(s => s.done).length;
+    const pct = total ? Math.round((done/total)*100) : 0;
+
+    document.getElementById('stats-grid').innerHTML = `
+      <div class="stat-box"><div class="stat-num">${total}</div><div class="stat-label">Total Shots</div></div>
+      <div class="stat-box"><div class="stat-num">${done}</div><div class="stat-label">Captured</div></div>
+      <div class="stat-box"><div class="stat-num">${total - done}</div><div class="stat-label">Remaining</div></div>
+      <div class="stat-box"><div class="stat-num">${pct}%</div><div class="stat-label">Complete</div></div>
+    `;
+
+    document.getElementById('cat-breakdown').innerHTML = CATS.map(cat => {
+      const catShots = shots.filter(s => s.cat === cat);
+      const catDone = catShots.filter(s => s.done).length;
+      const pct = catShots.length ? Math.round((catDone/catShots.length)*100) : 0;
+      return `
+        <div class="cat-row">
+          <span class="cat-row-name">${cat}</span>
+          <div class="cat-row-bar-bg"><div class="cat-row-bar" style="width:${pct}%"></div></div>
+          <span class="cat-row-num">${catDone}/${catShots.length}</span>
+        </div>`;
+    }).join('');
+  }
+
+  function openPanel(id) {
+    if (id === 'stats-panel') renderStats();
+    if (id === 'lens-panel') renderLenses();
+    document.getElementById(id).classList.add('open');
+  }
+
+  function closePanelOnBg(e, id) {
+    if (e.target === document.getElementById(id)) {
+      document.getElementById(id).classList.remove('open');
+    }
+  }
+
+  // Close panels on escape
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') document.querySelectorAll('.panel-overlay').forEach(p => p.classList.remove('open'));
+  });
+
+  // Enter to add shot
+  document.getElementById('shot-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); addShot(); }
+  });
+
+  // Enter to add lens
+  document.getElementById('lens-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); addLens(); }
+  });
+
+  function render() {
+    const filtered = currentCat === 'all' ? shots : shots.filter(s => s.cat === currentCat);
+    const list = document.getElementById('shot-list');
+
+    list.innerHTML = filtered.length === 0
+      ? `<div class="empty-state">No shots here yet.<br>Add one below ↓</div>`
+      : filtered.map(s => `
+        <div class="shot-item ${s.done ? 'done' : ''}">
+          <div class="shot-check" onclick="toggleDone(${s.id})">${s.done ? '✓' : ''}</div>
+          <div class="shot-body">
+            <div class="shot-name">${s.name}</div>
+            <div class="shot-tags">
+              <span class="tag tag-cat">${s.cat}</span>
+              ${s.lens ? `<span class="tag tag-lens">${s.lens}</span>` : ''}
+            </div>
+          </div>
+          <button class="shot-del" onclick="deleteShot(${s.id})">✕</button>
+        </div>`).join('');
+
+    const done = shots.filter(s => s.done).length;
+    const total = shots.length;
+    document.getElementById('progress-fill').style.width = total ? `${(done/total)*100}%` : '0%';
+  }
+
+  // Register service worker
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+
+  renderLenses();
+  render();
+</script>
+</body>
+</html>
