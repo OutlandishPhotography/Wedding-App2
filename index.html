@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="OUTLAND!SH">
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="./manifest.json">
-<link rel="apple-touch-icon" href="./icon.svg">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <title>Outlandish Photography</title>
 <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;600&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
 <style>
@@ -497,9 +497,14 @@
 <script>
   const CATS = ['Getting Ready','Ceremony','Portraits','Reception','Details'];
   let shots = [];
-  let lenses = ['35-150mm f/2-2.8','85mm f/1.4','16-55mm f/2.8','56mm f/1.4','33mm f/1.4','50mm f/1.8'];
+  let lenses = ['35mm f/1.4 GM','70-200mm f/2.8 GM'];
   let currentCat = 'all';
   let nextId = 1;
+
+  // Escape user-supplied text before it enters innerHTML
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
 
   // Load from localStorage
   try {
@@ -515,19 +520,19 @@
   // Defaults if empty
   if (shots.length === 0) {
     const defaults = [
-      { name: 'Dress on hanger — window light', cat: 'Getting Ready', lens: '85mm f/1.4' },
-      { name: 'Rings & invitation flat lay', cat: 'Details', lens: '85mm f/1.4' },
-      { name: 'Bride getting dressed — back detail', cat: 'Getting Ready', lens: '35-150mm f/2-2.8' },
-      { name: 'First look reaction', cat: 'Portraits', lens: '85mm f/1.4' },
-      { name: 'Wide ceremony aisle shot', cat: 'Ceremony', lens: '35-150mm f/2-2.8' },
-      { name: 'Exchange of vows — close on faces', cat: 'Ceremony', lens: '85mm f/1.4' },
-      { name: 'Ring exchange — macro', cat: 'Ceremony', lens: '85mm f/1.4' },
-      { name: 'First kiss', cat: 'Ceremony', lens: '35-150mm f/2-2.8' },
-      { name: 'Bridal party portraits', cat: 'Portraits', lens: '35-150mm f/2-2.8' },
-      { name: 'Couple golden hour portraits', cat: 'Portraits', lens: '85mm f/1.4' },
-      { name: 'First dance', cat: 'Reception', lens: '35-150mm f/2-2.8' },
-      { name: 'Cake cutting', cat: 'Reception', lens: '56mm f/1.4' },
-      { name: 'Reception table details — overhead', cat: 'Details', lens: '16-55mm f/2.8' },
+      { name: 'Dress on hanger — window light', cat: 'Getting Ready', lens: '35mm f/1.4 GM' },
+      { name: 'Rings & invitation flat lay', cat: 'Details', lens: '35mm f/1.4 GM' },
+      { name: 'Bride getting dressed — back detail', cat: 'Getting Ready', lens: '70-200mm f/2.8 GM' },
+      { name: 'First look reaction', cat: 'Portraits', lens: '35mm f/1.4 GM' },
+      { name: 'Wide ceremony aisle shot', cat: 'Ceremony', lens: '35mm f/1.4 GM' },
+      { name: 'Exchange of vows — close on faces', cat: 'Ceremony', lens: '70-200mm f/2.8 GM' },
+      { name: 'Ring exchange — macro', cat: 'Ceremony', lens: '70-200mm f/2.8 GM' },
+      { name: 'First kiss', cat: 'Ceremony', lens: '70-200mm f/2.8 GM' },
+      { name: 'Bridal party portraits', cat: 'Portraits', lens: '35mm f/1.4 GM' },
+      { name: 'Couple golden hour portraits', cat: 'Portraits', lens: '35mm f/1.4 GM' },
+      { name: 'First dance', cat: 'Reception', lens: '70-200mm f/2.8 GM' },
+      { name: 'Cake cutting', cat: 'Reception', lens: '35mm f/1.4 GM' },
+      { name: 'Reception table details — overhead', cat: 'Details', lens: '35mm f/1.4 GM' },
     ];
     defaults.forEach(d => shots.push({ id: nextId++, ...d, done: false }));
     save();
@@ -574,8 +579,10 @@
   }
 
   function deleteLens(i) {
+    const removed = lenses[i];
     lenses.splice(i, 1);
-    save(); renderLenses();
+    shots.forEach(s => { if (s.lens === removed) s.lens = ''; });
+    save(); renderLenses(); render();
   }
 
   function renderLenses() {
@@ -584,13 +591,13 @@
       ? `<div style="color:var(--muted);font-size:0.65rem;letter-spacing:0.08em;padding:0.5rem 0">No lenses added.</div>`
       : lenses.map((l, i) => `
         <div class="lens-item-panel">
-          <span>${l}</span>
+          <span>${esc(l)}</span>
           <button class="lens-del-btn" onclick="deleteLens(${i})">✕</button>
         </div>`).join('');
 
     const sel = document.getElementById('lens-select');
     const cur = sel.value;
-    sel.innerHTML = '<option value="">No Lens</option>' + lenses.map(l => `<option>${l}</option>`).join('');
+    sel.innerHTML = '<option value="">No Lens</option>' + lenses.map(l => `<option>${esc(l)}</option>`).join('');
     if (lenses.includes(cur)) sel.value = cur;
   }
 
@@ -612,7 +619,7 @@
       const pct = catShots.length ? Math.round((catDone/catShots.length)*100) : 0;
       return `
         <div class="cat-row">
-          <span class="cat-row-name">${cat}</span>
+          <span class="cat-row-name">${esc(cat)}</span>
           <div class="cat-row-bar-bg"><div class="cat-row-bar" style="width:${pct}%"></div></div>
           <span class="cat-row-num">${catDone}/${catShots.length}</span>
         </div>`;
@@ -656,10 +663,10 @@
         <div class="shot-item ${s.done ? 'done' : ''}">
           <div class="shot-check" onclick="toggleDone(${s.id})">${s.done ? '✓' : ''}</div>
           <div class="shot-body">
-            <div class="shot-name">${s.name}</div>
+            <div class="shot-name">${esc(s.name)}</div>
             <div class="shot-tags">
-              <span class="tag tag-cat">${s.cat}</span>
-              ${s.lens ? `<span class="tag tag-lens">${s.lens}</span>` : ''}
+              <span class="tag tag-cat">${esc(s.cat)}</span>
+              ${s.lens ? `<span class="tag tag-lens">${esc(s.lens)}</span>` : ''}
             </div>
           </div>
           <button class="shot-del" onclick="deleteShot(${s.id})">✕</button>
