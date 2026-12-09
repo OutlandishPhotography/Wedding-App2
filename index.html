@@ -538,6 +538,44 @@
     save();
   }
 
+  // One-time migration for saved lists from before the Dec 9, 2026 fix:
+  // swap the old default lenses for the Sony kit. Only touches entries that
+  // still match the old defaults — anything the user added or re-tagged stays.
+  const OLD_LENSES = ['35-150mm f/2-2.8','85mm f/1.4','16-55mm f/2.8','56mm f/1.4','33mm f/1.4','50mm f/1.8'];
+  const NEW_LENSES = ['35mm f/1.4 GM','70-200mm f/2.8 GM'];
+  const LENS_MAP = {
+    'Dress on hanger — window light': '35mm f/1.4 GM',
+    'Rings & invitation flat lay': '35mm f/1.4 GM',
+    'Bride getting dressed — back detail': '70-200mm f/2.8 GM',
+    'First look reaction': '35mm f/1.4 GM',
+    'Wide ceremony aisle shot': '35mm f/1.4 GM',
+    'Exchange of vows — close on faces': '70-200mm f/2.8 GM',
+    'Ring exchange — macro': '70-200mm f/2.8 GM',
+    'First kiss': '70-200mm f/2.8 GM',
+    'Bridal party portraits': '35mm f/1.4 GM',
+    'Couple golden hour portraits': '35mm f/1.4 GM',
+    'First dance': '70-200mm f/2.8 GM',
+    'Cake cutting': '35mm f/1.4 GM',
+    'Reception table details — overhead': '35mm f/1.4 GM',
+  };
+
+  function migrateSavedData() {
+    try {
+      if (localStorage.getItem('outlandish-migrated-v2')) return;
+      let changed = false;
+      shots.forEach(s => {
+        if (!OLD_LENSES.includes(s.lens)) return;
+        s.lens = LENS_MAP[s.name] || '';
+        changed = true;
+      });
+      const merged = [...NEW_LENSES, ...lenses.filter(l => !OLD_LENSES.includes(l) && !NEW_LENSES.includes(l))];
+      if (JSON.stringify(merged) !== JSON.stringify(lenses)) { lenses = merged; changed = true; }
+      if (changed) save();
+      localStorage.setItem('outlandish-migrated-v2', '1');
+    } catch(e) {}
+  }
+  migrateSavedData();
+
   function addShot() {
     const input = document.getElementById('shot-input');
     const cat = document.getElementById('cat-select').value;
